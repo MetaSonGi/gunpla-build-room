@@ -1,6 +1,6 @@
 import {
   GRADES, createKit, kitProgress, toggleTask, setStepDone, stepDone, nextIncomplete, isComplete,
-  addSession, summary, formatDuration, formatClock, estimateRemainingMs, uid,
+  addSession, summary, formatDuration, formatClock, estimateRemainingMs, uid, partOf, PART_GUIDE, MANUAL_SITE,
 } from './logic.js';
 import { loadState, saveState, exportState, importFile, resizeImage, putPhoto, deletePhoto, photoURL } from './store.js';
 
@@ -12,6 +12,35 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 let state = loadState();
 let view = { name: 'hangar', kitId: null };
 let wakeLock = null;
+let guideTab = 'map';
+
+const PART_LABEL = { all: 'FULL BODY', frame: 'INNER FRAME', head: 'HEAD', body: 'BODY', arms: 'ARMS', legs: 'LEGS', backpack: 'BACKPACK', weapon: 'WEAPON', decal: 'MARKINGS', finish: 'FULL BODY' };
+
+// 오리지널 범용 인간형 메카 도면 — 특정 기체가 아닌 단순 블록 형태
+function blueprint(part) {
+  const on = (p) => (part === 'all' || part === 'finish' || part === p ? 'hl' : '');
+  return `<svg class="bp" viewBox="0 0 220 300" role="img" aria-label="현재 조립 부위: ${PART_LABEL[part]}">
+    <g class="bp-part ${on('backpack')}"><path d="M90 54 72 22l8-3 18 33zM130 54l18-32-8-3-18 33z"/><rect x="94" y="58" width="32" height="44" rx="4" stroke-dasharray="4 3"/></g>
+    <g class="bp-part ${on('legs')}">
+      <rect x="84" y="134" width="22" height="50" rx="4"/><rect x="80" y="186" width="28" height="62" rx="5"/><path d="M74 250h38l-4 14H76z"/>
+      <rect x="114" y="134" width="22" height="50" rx="4"/><rect x="112" y="186" width="28" height="62" rx="5"/><path d="M108 250h38l-2 14h-32z"/>
+      <path d="M86 205h20M114 205h20"/>
+    </g>
+    <g class="bp-part ${on('body')}"><path d="M80 50h60l6 50-14 30H88l-14-30z"/><path d="M92 62h36l-4 18h-28zM96 112h28"/><path d="M84 126h52l-6 12H90z"/></g>
+    <g class="bp-part ${on('head')}"><rect x="96" y="18" width="28" height="28" rx="7"/><rect x="101" y="28" width="18" height="6" rx="2"/><path d="M110 18V8"/></g>
+    <g class="bp-part ${on('arms')}">
+      <rect x="50" y="50" width="28" height="26" rx="6"/><rect x="56" y="78" width="18" height="34" rx="4"/><rect x="53" y="114" width="23" height="38" rx="5"/><rect x="57" y="154" width="15" height="13" rx="3"/>
+      <rect x="142" y="50" width="28" height="26" rx="6"/><rect x="146" y="78" width="18" height="34" rx="4"/><rect x="144" y="114" width="23" height="38" rx="5"/><rect x="148" y="154" width="15" height="13" rx="3"/>
+    </g>
+    <g class="bp-part ${on('weapon')}"><rect x="176" y="118" width="12" height="62" rx="2"/><rect x="179" y="96" width="5" height="22"/><path d="M176 150h-8v10h8M188 132h8v14h-8"/></g>
+    <g class="bp-frame ${part === 'frame' ? 'hl' : ''}">
+      <path d="M110 40v92M66 64h88M65 76v84M155 76v84M95 134v116M125 134v116"/>
+      <circle cx="66" cy="64" r="4"/><circle cx="154" cy="64" r="4"/><circle cx="65" cy="113" r="4"/><circle cx="155" cy="113" r="4"/><circle cx="95" cy="186" r="4"/><circle cx="125" cy="186" r="4"/><circle cx="110" cy="130" r="5"/>
+    </g>
+    <g class="bp-mark ${part === 'decal' ? 'hl' : ''}"><rect x="98" y="66" width="10" height="5"/><rect x="88" y="212" width="12" height="4"/><rect x="120" y="212" width="12" height="4"/><rect x="58" y="124" width="10" height="4"/></g>
+    <text x="8" y="292" class="bp-label">${PART_LABEL[part]}</text><text x="212" y="292" text-anchor="end" class="bp-label dim">SCHEMATIC · NOT TO SCALE</text>
+  </svg>`;
+}
 
 const TOOLS = [
   ['nipper', '니퍼', '얇은 날 니퍼면 백화가 확 줄어요'],
@@ -212,19 +241,19 @@ function renderBuild() {
       <div class="build-controls">
         <button class="btn ${active ? 'btn-live' : 'btn-primary'}" data-action="timer" data-kit="${k.id}">${active ? '■ 작업 종료' : '▶ 작업 시작'}</button>
         <button class="btn btn-ghost" data-action="wake" aria-pressed="${wakeLock ? 'true' : 'false'}" title="조립 중 화면이 꺼지지 않게">${wakeLock ? '☀ 화면 유지 중' : '☾ 화면 유지'}</button>
-        ${k.manualUrl ? `<a class="btn btn-ghost" href="${esc(k.manualUrl)}" target="_blank" rel="noopener">공식 설명서 ↗</a>` : ''}
       </div>
     </div>
 
     <ol class="rail" aria-label="조립 단계">
       ${k.steps.map((s, n) => `<li><button class="rail-step ${n === i ? 'current' : ''} ${stepDone(s) ? 'done' : ''}" data-action="step" data-index="${n}" ${n === i ? 'aria-current="step"' : ''}>
-        <span class="mono">${String(n + 1).padStart(2, '0')}</span>${esc(s.title)}</button></li>`).join('')}
+        <span class="mono">${String(n + 1).padStart(2, '0')}</span>${esc(s.title)}${s.page ? `<small class="rail-page">${esc(s.page)}</small>` : ''}</button></li>`).join('')}
     </ol>
 
     <div class="build-grid">
       <article class="step-card hud ${done ? 'is-done' : ''}">
         <p class="eyebrow mono">STEP ${String(i + 1).padStart(2, '0')} / ${String(k.steps.length).padStart(2, '0')}</p>
         <h2>${esc(step.title)}</h2>
+        ${guideBlock(k, step)}
         <ul class="tasks">
           ${step.tasks.map((t) => `<li><label class="task ${t.done ? 'checked' : ''}">
             <input type="checkbox" data-action="task" data-task="${t.id}" ${t.done ? 'checked' : ''}>
@@ -263,6 +292,31 @@ function renderBuild() {
       <button class="btn btn-ghost" data-action="next" ${i === k.steps.length - 1 ? 'disabled' : ''}>다음 ▶</button>
     </div>
   </section>`;
+}
+
+function guideBlock(k, step) {
+  const part = partOf(step);
+  const tab = guideTab === 'manual' ? 'manual' : 'map';
+  return `<div class="guide-grid">
+    <div class="guide-view">
+      <div class="seg" role="tablist" aria-label="도면 보기 방식">
+        <button role="tab" aria-selected="${tab === 'map'}" data-action="guide-tab" data-tab="map">조립 도면</button>
+        <button role="tab" aria-selected="${tab === 'manual'}" data-action="guide-tab" data-tab="manual">내 설명서 ${step.manualPhotos.length ? `<span class="pill">${step.manualPhotos.length}</span>` : ''}</button>
+      </div>
+      ${tab === 'map' ? `<div class="bp-wrap">${blueprint(part)}</div>`
+        : `<div class="manual-view">
+          ${step.manualPhotos.map((id) => `<figure class="manual-page"><button class="manual-open" data-action="zoom" data-photo-id="${esc(id)}" aria-label="설명서 사진 크게 보기"><img data-photo="${esc(id)}" alt="내 설명서 사진"></button><button class="thumb-del" data-action="del-manual" data-photo-id="${esc(id)}" aria-label="설명서 사진 삭제">✕</button></figure>`).join('')}
+          <label class="manual-add"><input type="file" accept="image/*" capture="environment" data-action="manual-photo" hidden><span>＋ 이 단계 설명서 페이지 찍어 두기</span></label>
+          <p class="muted small">내가 가진 설명서를 찍어 두는 개인용 기능이에요. 사진은 이 기기에만 저장돼요.</p>
+        </div>`}
+    </div>
+    <div class="guide-text">
+      <p class="eyebrow mono">BUILD GUIDE · ${PART_LABEL[part]}</p>
+      <ul class="tips">${PART_GUIDE[part].map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      <label class="page-field"><span>설명서 페이지</span><input data-action="page" maxlength="20" value="${esc(step.page)}" placeholder="예: p.6~8"></label>
+      <a class="btn btn-ghost manual-link" href="${esc(k.manualUrl || MANUAL_SITE)}" target="_blank" rel="noopener">${k.manualUrl ? '이 키트 공식 설명서 ↗' : '반다이 공식 WEB 설명서 찾기 ↗'}</a>
+    </div>
+  </div>`;
 }
 
 // ---------- 쇼케이스 ----------
@@ -326,7 +380,8 @@ function openNewKit() {
       <label>시리즈 <span class="muted small">(선택)</span><input name="series" maxlength="40" placeholder="예: 기동전사 건담"></label>
       <label>러너 개수 <span class="muted small">(선택)</span><input name="runners" type="number" min="0" max="60" inputmode="numeric" placeholder="예: 8"></label>
     </div>
-    <label>공식 설명서 링크 <span class="muted small">(선택)</span><input name="manualUrl" type="url" placeholder="https://…"></label>
+    <label>공식 설명서 링크 <span class="muted small">(선택)</span><input name="manualUrl" type="url" placeholder="https://manual.bandai-hobby.net/menus/detail/…"></label>
+    <p class="muted small hint">반다이 공식 <a href="${MANUAL_SITE}" target="_blank" rel="noopener">WEB 설명서 ↗</a>에서 키트를 검색해 주소를 붙여 넣으면, 조립 중에 바로 열 수 있어요.</p>
     <div class="dlg-actions"><button type="button" class="btn btn-ghost" data-action="close">취소</button><button class="btn btn-primary">입고하기</button></div>
   </form>`;
   const info = () => {
@@ -417,7 +472,7 @@ document.addEventListener('click', async (e) => {
     case 'delete-kit': {
       const kit = kitById(el.dataset.kit);
       if (kit && confirm(`'${kit.name}' 기록을 삭제할까요? 사진도 함께 지워지고 되돌릴 수 없어요.`)) {
-        kit.steps.flatMap((s) => s.photos).forEach((id) => deletePhoto(id).catch(() => {}));
+        kit.steps.flatMap((s) => [...s.photos, ...s.manualPhotos]).forEach((id) => deletePhoto(id).catch(() => {}));
         if (state.active?.kitId === kit.id) state.active = null;
         state.kits = state.kits.filter((x) => x !== kit);
         persist(); render();
@@ -469,6 +524,25 @@ document.addEventListener('click', async (e) => {
       persist(); render();
       break;
     }
+    case 'guide-tab': guideTab = el.dataset.tab; render(); break;
+    case 'del-manual': {
+      if (!k) break;
+      const step = k.steps[k.current];
+      step.manualPhotos = step.manualPhotos.filter((id) => id !== el.dataset.photoId);
+      deletePhoto(el.dataset.photoId).catch(() => {});
+      persist(); render();
+      break;
+    }
+    case 'zoom': {
+      const url = await photoURL(el.dataset.photoId);
+      if (!url) break;
+      dlg.innerHTML = `<div class="dlg-body zoom-body"><div class="zoom-scroll"><img src="${url}" alt="설명서 사진 확대"></div><div class="dlg-actions"><button type="button" class="btn btn-ghost" data-action="zoom-toggle">확대/축소</button><button type="button" class="btn btn-primary" data-action="close">닫기</button></div></div>`;
+      dlg.classList.add('wide');
+      dlg.addEventListener('close', () => dlg.classList.remove('wide'), { once: true });
+      dlg.showModal();
+      break;
+    }
+    case 'zoom-toggle': dlg.querySelector('.zoom-scroll')?.classList.toggle('zoomed'); break;
     case 'export': exportState(state); break;
     default: break;
   }
@@ -494,6 +568,15 @@ document.addEventListener('change', async (e) => {
       persist(); render(); toast('진행 사진을 저장했어요.');
     } catch { toast('사진을 저장하지 못했어요.'); }
   }
+  if (a === 'manual-photo' && k && el.files[0]) {
+    try {
+      const blob = await resizeImage(el.files[0], 2000);
+      const id = uid('mp');
+      await putPhoto(id, blob);
+      k.steps[k.current].manualPhotos.push(id);
+      persist(); render(); toast('설명서 페이지를 이 단계에 붙였어요.');
+    } catch { toast('사진을 저장하지 못했어요.'); }
+  }
   if (a === 'import' && el.files[0]) {
     try {
       if (!confirm('지금 기록을 백업 파일 내용으로 바꿀까요? 현재 기록은 사라져요.')) return;
@@ -505,6 +588,10 @@ document.addEventListener('change', async (e) => {
 
 document.addEventListener('input', (e) => {
   const k = currentKit();
+  if (e.target.dataset?.action === 'page' && k) {
+    k.steps[k.current].page = e.target.value.slice(0, 20);
+    clearTimeout(persist.t); persist.t = setTimeout(persist, 400);
+  }
   if (e.target.dataset?.action === 'note' && k) {
     k.steps[k.current].note = e.target.value;
     clearTimeout(persist.t); persist.t = setTimeout(persist, 400);

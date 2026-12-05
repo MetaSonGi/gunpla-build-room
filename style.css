@@ -300,3 +300,52 @@ textarea { resize: vertical; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- 조립 도면 · 가이드 ---------- */
+.guide-grid { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 18px; margin: 16px 0 8px; }
+.guide-view { display: grid; gap: 10px; align-content: start; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); }
+.seg button { min-height: 38px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 700; cursor: pointer; }
+.seg button[aria-selected="true"] { background: var(--text); color: #0b0f17; }
+.pill { display: inline-block; min-width: 18px; padding: 0 5px; border-radius: 99px; background: var(--yellow); color: #111; font-size: .72rem; }
+.bp-wrap {
+  border-radius: 14px; overflow: hidden; border: 1px solid rgba(124, 178, 255, .35);
+  background: linear-gradient(rgba(124, 178, 255, .09) 1px, transparent 1px) 0 0 / 14px 14px,
+              linear-gradient(90deg, rgba(124, 178, 255, .09) 1px, transparent 1px) 0 0 / 14px 14px, #0c2449;
+}
+.bp { display: block; width: 100%; height: auto; }
+.bp-part > *, .bp-frame > *, .bp-mark > * { fill: rgba(156, 199, 255, .07); stroke: #8fbaf5; stroke-width: 1.4; stroke-linejoin: round; transition: all .35s; }
+.bp-frame > * { fill: none; stroke: rgba(143, 186, 245, .35); stroke-dasharray: 3 3; }
+.bp-mark > * { fill: none; stroke: rgba(143, 186, 245, .3); }
+.bp .hl > * { fill: rgba(255, 210, 63, .85); stroke: #fff3c4; filter: drop-shadow(0 0 6px rgba(255, 210, 63, .7)); }
+.bp .bp-frame.hl > * { fill: none; stroke: var(--yellow); stroke-width: 2.4; stroke-dasharray: none; }
+.bp .bp-frame.hl circle { fill: var(--yellow); }
+.bp .bp-part.hl > [stroke-dasharray] { fill: rgba(255, 210, 63, .25); }
+.bp-label { font: 700 9px var(--hud); letter-spacing: .14em; fill: var(--yellow); }
+.bp-label.dim { fill: rgba(143, 186, 245, .6); font-weight: 500; letter-spacing: .08em; font-size: 7px; }
+.guide-text { display: grid; gap: 10px; align-content: start; }
+.guide-text .eyebrow { margin: 0; }
+.tips { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.tips li { position: relative; padding: 10px 12px 10px 30px; border-radius: 10px; background: rgba(255, 255, 255, .03); border: 1px solid var(--line); font-size: .95rem; }
+.tips li::before { content: '▸'; position: absolute; left: 12px; color: var(--yellow); }
+.page-field { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: .9rem; color: var(--muted); }
+.page-field span { white-space: nowrap; }
+.manual-link { justify-self: start; }
+.manual-view { display: grid; gap: 8px; }
+.manual-page { position: relative; margin: 0; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-strong); background: #fff; }
+.manual-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.manual-page img { display: block; width: 100%; max-height: 360px; object-fit: contain; }
+.manual-add { display: grid; place-items: center; min-height: 96px; border: 1px dashed var(--line-strong); border-radius: 12px; cursor: pointer; color: var(--muted); font-weight: 600; text-align: center; padding: 12px; }
+.manual-add:hover { border-color: var(--yellow); color: var(--text); }
+.rail-page { font: 500 .7rem var(--hud); color: var(--yellow); margin-left: 2px; }
+.rail-step.current .rail-page { color: #8a6a00; }
+.hint a { color: var(--yellow); }
+.dlg.wide { width: min(980px, calc(100vw - 16px)); }
+.zoom-body { padding: 12px; }
+.zoom-scroll { max-height: calc(100dvh - 140px); overflow: auto; border-radius: 10px; background: #fff; touch-action: pan-x pan-y pinch-zoom; }
+.zoom-scroll img { display: block; width: 100%; }
+.zoom-scroll.zoomed img { width: 220%; max-width: none; }
+@media (max-width: 640px) {
+  .guide-grid { grid-template-columns: 1fr; }
+  .bp-wrap { max-width: 320px; margin: 0 auto; width: 100%; }
+}

@@ -72,3 +72,16 @@ test('백업 불러오기 검증', () => {
   const out = validateImport({ kits: [JSON.parse(JSON.stringify(k))] });
   assert.deepEqual(out.kits[0].steps[0].photos, []);
 });
+
+test('단계 부위(part)와 가이드, 예전 데이터 호환', async () => {
+  const { partOf, normalizeStep, PART_GUIDE } = await import('../js/logic.js');
+  const k = createKit({ name: 'c', grade: 'MG' });
+  assert.deepEqual(k.steps.map((s) => s.part), ['all', 'frame', 'head', 'body', 'arms', 'legs', 'backpack', 'weapon', 'decal', 'finish']);
+  k.steps.forEach((s) => assert.ok(PART_GUIDE[s.part]?.length >= 2));
+  const old = { title: '헤드', tasks: [], photos: ['x'] }; // part/manualPhotos 없는 예전 데이터
+  normalizeStep(old);
+  assert.equal(old.part, 'head');
+  assert.deepEqual(old.manualPhotos, []);
+  assert.deepEqual(old.photos, ['x']);
+  assert.equal(partOf({ title: '내가 만든 단계' }), 'all');
+});

@@ -1,5 +1,5 @@
 // localStorage(키트 데이터) + IndexedDB(사진) 저장소
-import { validateImport } from './logic.js';
+import { validateImport, normalizeStep } from './logic.js';
 
 const KEY = 'hangar.v1';
 
@@ -8,6 +8,7 @@ export function loadState() {
     const raw = localStorage.getItem(KEY);
     if (!raw) return { kits: [], tools: {}, active: null };
     const s = JSON.parse(raw);
+    (s.kits || []).forEach((k) => k.steps.forEach((st) => normalizeStep(st)));
     return { kits: s.kits || [], tools: s.tools || {}, active: s.active || null };
   } catch {
     return { kits: [], tools: {}, active: null };
