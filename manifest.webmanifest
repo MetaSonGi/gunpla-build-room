@@ -1,0 +1,12 @@
+{
+  "name": "HANGAR · 건프라 조립실",
+  "short_name": "HANGAR",
+  "description": "건프라 조립 기록 — 단계별 체크리스트, 작업 타이머, 러너 트래커, 완성 쇼케이스",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#0b0f17",
+  "lang": "ko",
+  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

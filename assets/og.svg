@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#0b0f17"/><g stroke="#1e2738" stroke-width="1">
+<path d="M0 90H1200M0 180H1200M0 270H1200M0 360H1200M0 450H1200M0 540H1200M150 0V630M300 0V630M450 0V630M600 0V630M750 0V630M900 0V630M1050 0V630"/></g>
+<rect x="0" y="0" width="1200" height="14" fill="#ffd23f"/>
+<text x="80" y="200" font-family="sans-serif" font-size="28" font-weight="700" letter-spacing="8" fill="#ffd23f">MOBILE SUIT BUILD LOG</text>
+<text x="80" y="320" font-family="sans-serif" font-size="110" font-weight="800" fill="#e8edf6">HANGAR</text>
+<text x="80" y="400" font-family="sans-serif" font-size="52" font-weight="700" fill="#e8edf6">건프라 조립실</text>
+<text x="80" y="480" font-family="sans-serif" font-size="30" fill="#8b97ab">체크리스트 · 작업 타이머 · 러너 트래커 · 완성 쇼케이스</text>
+<g transform="translate(820 150)"><rect x="0" y="0" width="300" height="300" rx="16" fill="none" stroke="#aab6c9" stroke-width="10"/><path d="M0 110H300M0 200H300M150 0V300" stroke="#aab6c9" stroke-width="6"/><path d="M30 30h80l-10 50H40z" fill="#3d7bff"/><circle cx="225" cy="55" r="30" fill="#f4f6fb"/><path d="M30 135h90v45H30z" fill="#ffd23f"/><path d="M180 135l80 10v25l-80 10z" fill="#ff4d3d"/><path d="M40 225h80v50H40z" fill="#f4f6fb"/><path d="M180 225h90l-15 50h-60z" fill="#3d7bff"/></g>
+</svg>
